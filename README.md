@@ -1,8 +1,12 @@
-# TrackEmCam
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-horizontal-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-horizontal-light.png" />
+  <img alt="TrackEmCam" src="docs/assets/logo-horizontal-light.png" width="360" />
+</picture>
 
 **TrackEmCam** (*"Track 'em Cam"*) is a standalone, open-source multi-camera monitoring tool with QR/ArUco zone tracking, local evidence capture, and reliable webhook/API delivery.
 
-> **Status:** Milestone 1 implemented on branch (`feat/milestone-1-core`) — WAL-mode SQLite layer, simulation engine with real OpenCV QR/ArUco detection, SHA-256 evidence capture, `http_receiver_v1` outbox adapter, FastAPI service, and Vite + React + TypeScript + Tailwind operator console. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+> **Status:** Milestone 1 merged into `main`. Brand identity assets and Dark/Light/System console theming are included under `docs/assets/` and **Settings → Appearance & Theme**. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
 ## Quickstart (Simulation Mode)
 
@@ -78,6 +82,16 @@ Only the simulation example config is tracked in git:
 
 - [`config/config.example.json`](config/config.example.json) — default simulation profile with zero secrets.
 - Runtime state (`data/`, `*.sqlite3*`, `logs/`), `.env`, and local overrides (`config/*.local.json`) are ignored via `.gitignore`.
+
+## Brand Assets
+
+Theme-matched transparent PNG variants are stored under [`docs/assets/`](docs/assets/) (dark = `#f1f5f9` ink + `#e5283a` red accent; light = `#0f172a` ink + `#e5283a` red accent):
+
+| Variant | Files | Recommended Use |
+|---|---|---|
+| **Horizontal lockup** | `logo-horizontal-dark.png`, `logo-horizontal-light.png` | README banner, documentation headers, wide screens |
+| **Stacked lockup** | `logo-stacked-dark.png`, `logo-stacked-light.png` | Splash cards, social previews, vertical badges |
+| **Icon mark** | `logo-mark-dark.png`, `logo-mark-light.png` | Console top status bar & browser favicon |
 
 ## License
 

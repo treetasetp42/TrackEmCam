@@ -1,20 +1,88 @@
 @import "tailwindcss";
 
-:root {
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: #0b0f14;
+  --bg-rail: #0e1319;
   --bg-panel: #11161d;
+  --bg-header: #141a22;
   --bg-elevated: #161d26;
   --bg-hover: #1c2430;
+  --bg-input: #0b0f14;
+  --bg-video: #080b0f;
   --border-subtle: #232d3b;
+  --border-row: #1f2835;
   --border-strong: #324052;
   --text-primary: #e6edf5;
+  --text-body: #cbd5e1;
   --text-secondary: #98a6b8;
   --text-muted: #69788b;
   --sem-green: #22c55e;
+  --sem-green-text: #4ade80;
+  --sem-green-bg: rgba(34, 197, 94, 0.12);
+  --sem-green-border: rgba(34, 197, 94, 0.45);
   --sem-amber: #f59e0b;
+  --sem-amber-text: #fbbf24;
+  --sem-amber-bg: rgba(245, 158, 11, 0.12);
+  --sem-amber-border: rgba(245, 158, 11, 0.45);
   --sem-red: #ef4444;
+  --sem-red-text: #f87171;
+  --sem-red-bg: rgba(239, 68, 68, 0.12);
+  --sem-red-border: rgba(239, 68, 68, 0.45);
   --sem-cyan: #38bdf8;
+  --sem-cyan-text: #7dd3fc;
+  --sem-cyan-bg: rgba(56, 189, 248, 0.12);
+  --sem-cyan-border: rgba(56, 189, 248, 0.5);
   --sem-gray: #94a3b8;
+  --sem-gray-text: #cbd5e1;
+  --sem-gray-bg: #1c2430;
+  --sem-gray-border: #324052;
+  --scroll-track: #0d1218;
+  --scroll-thumb: #283342;
+  --scroll-thumb-hover: #364559;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #eef2f6;
+  --bg-rail: #e4eaf1;
+  --bg-panel: #ffffff;
+  --bg-header: #f4f7fa;
+  --bg-elevated: #f8fafc;
+  --bg-hover: #e8eef5;
+  --bg-input: #ffffff;
+  --bg-video: #0b0f14;
+  --border-subtle: #cfd8e3;
+  --border-row: #e2e8f0;
+  --border-strong: #b0bfd1;
+  --text-primary: #0f172a;
+  --text-body: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --sem-green: #16a34a;
+  --sem-green-text: #15803d;
+  --sem-green-bg: rgba(22, 163, 74, 0.1);
+  --sem-green-border: rgba(22, 163, 74, 0.45);
+  --sem-amber: #d97706;
+  --sem-amber-text: #b45309;
+  --sem-amber-bg: rgba(217, 119, 6, 0.1);
+  --sem-amber-border: rgba(217, 119, 6, 0.45);
+  --sem-red: #dc2626;
+  --sem-red-text: #b91c1c;
+  --sem-red-bg: rgba(220, 38, 38, 0.1);
+  --sem-red-border: rgba(220, 38, 38, 0.45);
+  --sem-cyan: #0284c7;
+  --sem-cyan-text: #0369a1;
+  --sem-cyan-bg: rgba(2, 132, 199, 0.1);
+  --sem-cyan-border: rgba(2, 132, 199, 0.45);
+  --sem-gray: #64748b;
+  --sem-gray-text: #334155;
+  --sem-gray-bg: #eef2f6;
+  --sem-gray-border: #cbd5e1;
+  --scroll-track: #e2e8f0;
+  --scroll-thumb: #b0bfd1;
+  --scroll-thumb-hover: #94a3b8;
 }
 
 * {
@@ -62,11 +130,11 @@ body,
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0d1218;
+  background: var(--scroll-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #283342;
+  background: var(--scroll-thumb);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #364559;
+  background: var(--scroll-thumb-hover);
 }
