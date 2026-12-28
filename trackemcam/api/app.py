@@ -23,15 +23,20 @@ from trackemcam.adapters import HttpReceiverV1Adapter, OutboxWorker
 from trackemcam.config import (
     CameraConfig,
     DestinationConfig,
+    SecretStore,
     TrackEmCamConfig,
     diff_configs,
+    dpapi_supported,
     export_config_dict,
+    is_dpapi_ref,
     load_config_dict,
     load_config_file,
+    make_camera_dpapi_ref,
     redact_text,
     resolve_credential,
     utc_now_iso,
 )
+from trackemcam.config.schema import GlobalSettings
 from trackemcam.config.secrets import RedactingLogFilter, redact_url
 from trackemcam.engine import EngineManager, EvidenceStore, find_overlapping_zones
 from trackemcam.storage import Database, Repository
@@ -91,6 +96,7 @@ class AppState:
 
         self.db = Database(self.db_path)
         self.repo = Repository(self.db)
+        self.secret_store = SecretStore(self.db_path.parent / "secrets.dpapi.json")
 
         # Seed database from config file on first run (when no cameras/destinations exist).
         existing = self.repo.load_config()
@@ -104,8 +110,26 @@ class AppState:
         self.outbox_worker = OutboxWorker(self.repo, http_adapter=self.http_adapter)
         self._event_subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
         self._loop: asyncio.AbstractEventLoop | None = None
-        self.engine = EngineManager(self.repo, self.evidence_store, on_event=self._on_engine_event)
+        self.engine = EngineManager(
+            self.repo,
+            self.evidence_store,
+            on_event=self._on_engine_event,
+            secret_resolver=self.resolve_secret,
+        )
         self.started_at = utc_now_iso()
+
+    def resolve_secret(self, credential_ref: str | None) -> str | None:
+        return resolve_credential(credential_ref, secret_store=self.secret_store)
+
+    def credential_status(self, credential_ref: str | None) -> dict[str, Any]:
+        if not credential_ref:
+            return {"present": False, "backend": "none"}
+        backend = "dpapi" if is_dpapi_ref(credential_ref) else "env"
+        try:
+            present = bool(self.resolve_secret(credential_ref))
+        except ValueError:
+            present = False
+        return {"present": present, "backend": backend}
 
     def _on_engine_event(self, payload: dict[str, Any]) -> None:
         loop = self._loop
@@ -219,13 +243,25 @@ def create_app(
         cred_checks: list[dict[str, Any]] = []
         for c in cfg.cameras:
             if c.credentialRef:
+                st = state.credential_status(c.credentialRef)
                 cred_checks.append(
-                    {"scope": f"camera:{c.cameraId}", "credentialRef": c.credentialRef, "present": bool(resolve_credential(c.credentialRef))}
+                    {
+                        "scope": f"camera:{c.cameraId}",
+                        "credentialRef": c.credentialRef,
+                        "present": st["present"],
+                        "backend": st["backend"],
+                    }
                 )
         for d in cfg.destinations:
             if d.credentialRef:
+                st = state.credential_status(d.credentialRef)
                 cred_checks.append(
-                    {"scope": f"destination:{d.destinationId}", "credentialRef": d.credentialRef, "present": bool(resolve_credential(d.credentialRef))}
+                    {
+                        "scope": f"destination:{d.destinationId}",
+                        "credentialRef": d.credentialRef,
+                        "present": st["present"],
+                        "backend": st["backend"],
+                    }
                 )
         return {
             "health": state.health_snapshot(),
@@ -279,6 +315,20 @@ def create_app(
         state.engine.sync_from_db()
         return {"ok": True, "configRevision": revision, "diff": diff}
 
+    @app.put("/api/settings")
+    async def api_update_settings(request: Request) -> dict[str, Any]:
+        raw = await request.json()
+        try:
+            incoming_settings = GlobalSettings.model_validate(raw)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        cfg = state.repo.load_config()
+        cfg.settings = incoming_settings
+        revision = state.repo.apply_config(cfg)
+        state.evidence_store.settings = incoming_settings.evidence
+        state.engine.sync_from_db()
+        return {"ok": True, "configRevision": revision, "settings": incoming_settings.model_dump(mode="json")}
+
     # ------------------------------------------------------------------
     # Cameras & Zones
     # ------------------------------------------------------------------
@@ -291,10 +341,65 @@ def create_app(
             d = cam.model_dump(mode="json")
             if d["source"]["type"] == "rtsp":
                 d["source"]["url"] = redact_url(d["source"]["url"])
+            cred = state.credential_status(cam.credentialRef)
+            d["credentialPresent"] = cred["present"]
+            d["credentialBackend"] = cred["backend"]
+            d["dpapiSupported"] = dpapi_supported()
             d["runtime"] = runtime.get(cam.cameraId)
             d["zoneOverlaps"] = find_overlapping_zones(cam.zones)
             out.append(d)
         return out
+
+    @app.put("/api/cameras/{camera_id}/credentials")
+    async def api_set_camera_credentials(camera_id: str, request: Request) -> dict[str, Any]:
+        if not dpapi_supported():
+            raise HTTPException(status_code=501, detail="Local DPAPI credential storage is only supported on Windows.")
+        cfg = state.repo.load_config()
+        cam = next((c for c in cfg.cameras if c.cameraId == camera_id), None)
+        if not cam:
+            raise HTTPException(status_code=404, detail="Camera not found")
+        raw = await request.json()
+        username = str(raw.get("username") or "").strip()
+        password = str(raw.get("password") or "")
+        if not password:
+            raise HTTPException(status_code=400, detail="Password is required.")
+        secret_value = f"{username}:{password}" if username else password
+        ref = make_camera_dpapi_ref(camera_id)
+        try:
+            state.secret_store.set_secret(ref, secret_value)
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Failed to protect credential: {exc}") from exc
+        cam.credentialRef = ref
+        revision = state.repo.upsert_camera(cam)
+        state.engine.sync_from_db()
+        return {
+            "ok": True,
+            "cameraId": camera_id,
+            "credentialRef": ref,
+            "credentialPresent": True,
+            "credentialBackend": "dpapi",
+            "configRevision": revision,
+        }
+
+    @app.delete("/api/cameras/{camera_id}/credentials")
+    def api_delete_camera_credentials(camera_id: str) -> dict[str, Any]:
+        cfg = state.repo.load_config()
+        cam = next((c for c in cfg.cameras if c.cameraId == camera_id), None)
+        if not cam:
+            raise HTTPException(status_code=404, detail="Camera not found")
+        if cam.credentialRef and is_dpapi_ref(cam.credentialRef):
+            state.secret_store.delete_secret(cam.credentialRef)
+        cam.credentialRef = None
+        revision = state.repo.upsert_camera(cam)
+        state.engine.sync_from_db()
+        return {
+            "ok": True,
+            "cameraId": camera_id,
+            "credentialRef": None,
+            "credentialPresent": False,
+            "credentialBackend": "none",
+            "configRevision": revision,
+        }
 
     @app.post("/api/cameras", status_code=201)
     async def api_create_camera(request: Request) -> dict[str, Any]:

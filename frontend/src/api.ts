@@ -34,6 +34,25 @@ export const api = {
       `/api/cameras/${encodeURIComponent(cam.cameraId)}`,
       { method: 'PUT', body: JSON.stringify(stripRuntime(cam)) },
     ),
+  setCameraCredentials: (cameraId: string, username: string, password: string) =>
+    req<{ ok: boolean; cameraId: string; credentialRef: string; credentialPresent: boolean; credentialBackend: 'dpapi'; configRevision: string }>(
+      `/api/cameras/${encodeURIComponent(cameraId)}/credentials`,
+      { method: 'PUT', body: JSON.stringify({ username, password }) },
+    ),
+  clearCameraCredentials: (cameraId: string) =>
+    req<{ ok: boolean; cameraId: string; credentialRef: null; credentialPresent: boolean; credentialBackend: 'none'; configRevision: string }>(
+      `/api/cameras/${encodeURIComponent(cameraId)}/credentials`,
+      { method: 'DELETE' },
+    ),
+  saveSettings: (settings: {
+    mode: 'simulation' | 'local' | 'webhook'
+    globalPrefixFilter: string
+    evidence: { captureCrop: boolean; captureFrame: boolean; retentionDays: number; storagePath: string }
+  }) =>
+    req<{ ok: boolean; configRevision: string; settings: Record<string, unknown> }>('/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
   cloneCamera: (cameraId: string) =>
     req<{ ok: boolean; cameraId: string }>(`/api/cameras/${encodeURIComponent(cameraId)}/clone`, {
       method: 'POST',
@@ -101,7 +120,14 @@ export const api = {
 }
 
 function stripRuntime(cam: Partial<CameraRecord>) {
-  const { runtime: _r, zoneOverlaps: _z, ...rest } = cam
+  const {
+    runtime: _r,
+    zoneOverlaps: _z,
+    credentialPresent: _cp,
+    credentialBackend: _cb,
+    dpapiSupported: _ds,
+    ...rest
+  } = cam
   return rest
 }
 

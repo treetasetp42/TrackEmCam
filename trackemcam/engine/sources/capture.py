@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+from typing import Callable
 from urllib.parse import quote, urlsplit, urlunsplit
 
 import cv2
@@ -15,12 +16,20 @@ from .base import BaseSource, CameraFrame
 
 logger = logging.getLogger(__name__)
 
+SecretResolver = Callable[[str | None], str | None]
 
-def _inject_rtsp_credential(url: str, credential_ref: str | None) -> str:
-    """Optionally inject env-resolved credentials into an RTSP URL in memory only."""
+
+def _inject_rtsp_credential(
+    url: str,
+    credential_ref: str | None,
+    *,
+    secret_resolver: SecretResolver | None = None,
+) -> str:
+    """Optionally inject resolved credentials into an RTSP URL in memory only."""
     if not credential_ref:
         return url
-    secret = resolve_credential(credential_ref)
+    resolver = secret_resolver or resolve_credential
+    secret = resolver(credential_ref)
     if not secret:
         return url
     parts = urlsplit(url)
@@ -41,10 +50,18 @@ def _inject_rtsp_credential(url: str, credential_ref: str | None) -> str:
 class RtspSource(BaseSource):
     """RTSP stream source with bounded exponential backoff reconnection and redacted logging."""
 
-    def __init__(self, camera_id: str, config: RtspSourceConfig, credential_ref: str | None = None) -> None:
+    def __init__(
+        self,
+        camera_id: str,
+        config: RtspSourceConfig,
+        credential_ref: str | None = None,
+        *,
+        secret_resolver: SecretResolver | None = None,
+    ) -> None:
         self.camera_id = camera_id
         self.config = config
         self.credential_ref = credential_ref
+        self._secret_resolver = secret_resolver or resolve_credential
         self._safe_url = redact_url(config.url)
         self._cap: cv2.VideoCapture | None = None
         self._frame_index = 0
@@ -57,11 +74,16 @@ class RtspSource(BaseSource):
         return "rtsp"
 
     def open(self) -> None:
-        full_url = _inject_rtsp_credential(self.config.url, self.credential_ref)
+        full_url = _inject_rtsp_credential(
+            self.config.url, self.credential_ref, secret_resolver=self._secret_resolver
+        )
         cap = cv2.VideoCapture(full_url)
         if not cap.isOpened():
             cap.release()
-            self._last_error = f"Failed to open RTSP stream {self._safe_url}"
+            cred_note = ""
+            if self.credential_ref and not self._secret_resolver(self.credential_ref):
+                cred_note = f" (credential missing for {self.credential_ref})"
+            self._last_error = f"Failed to open RTSP stream {self._safe_url}{cred_note}"
             logger.warning("[%s] %s", self.camera_id, self._last_error)
             return
         self._cap = cap

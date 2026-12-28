@@ -6,9 +6,23 @@
 
 **TrackEmCam** (*"Track 'em Cam"*) is a standalone, open-source multi-camera monitoring tool with QR/ArUco zone tracking, local evidence capture, and reliable webhook/API delivery.
 
-> **Status:** Milestone 1 merged into `main`. Brand identity assets and Dark/Light/System console theming are included under `docs/assets/` and **Settings → Appearance & Theme**. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+> **Status:** Milestone 1 merged into `main`. Brand identity assets, Dark/Light/System console theming, Windows DPAPI camera credential storage, and configurable ArUco detector options are included. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+
+<p align="center">
+  <img src="docs/assets/monitor-demo.gif" alt="TrackEmCam Monitor Console running in Simulation Mode" width="100%" />
+</p>
+
+## Console Previews
+
+*All previews are captured from the built-in simulation profile (`config/config.example.json`) — no cameras or secrets required.*
+
+| Cameras & Zones Editor | Events & Evidence Inspector | Light Theme (Monitor) |
+|---|---|---|
+| ![Cameras & Zones Editor](docs/assets/cameras-zones.png) | ![Events & Evidence Inspector](docs/assets/events-evidence.png) | ![Monitor Light Theme](docs/assets/monitor-light.png) |
 
 ## Quickstart (Simulation Mode)
+
+### Linux / macOS
 
 ```bash
 python3 -m venv .venv
@@ -21,12 +35,26 @@ python3 -m venv .venv
 .venv/bin/pytest -v
 ```
 
+### Windows (PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip.exe install -e ".[dev]"
+
+# Run the console (serves pre-built static UI at http://127.0.0.1:8080)
+.venv\Scripts\trackemcam.exe
+
+# Run tests (disposable temp directories + fake HTTP receiver)
+.venv\Scripts\pytest.exe -v
+```
+
 ### Frontend Development
 
 ```bash
-npm --prefix frontend install
-npm --prefix frontend run build   # outputs static bundle to trackemcam/web/static/
-npm --prefix frontend run dev     # optional live dev server proxying /api and /ws
+cd frontend
+npm install
+npm run build   # outputs static bundle to trackemcam/web/static/
+npm run dev     # optional live dev server proxying /api and /ws
 ```
 
 ## Goals
@@ -39,9 +67,37 @@ npm --prefix frontend run dev     # optional live dev server proxying /api and /
 
 ## Architecture (3 Decoupled Layers)
 
+```mermaid
+flowchart LR
+  subgraph Engine["1. Vision & Zone Engine"]
+    S["Sources\n(RTSP / Webcam / Video / Sim)"] --> D["Detectors\n(QR / ArUco + Prefix Filter)"]
+    D --> Z["Zone Tracker\n(enter / exit / lost)"]
+    Z --> E["Evidence Store\n(SHA-256 + Retention)"]
+  end
+
+  subgraph Core["Core Storage"]
+    DB[("SQLite WAL\nImmutable Events + Outbox")]
+  end
+
+  subgraph Delivery["2. Output Adapters"]
+    L["local_only\n(default)"]
+    H["http_receiver_v1\n(202 + Idempotency-Key)"]
+  end
+
+  subgraph UI["3. Operator Console"]
+    W["FastAPI + React/TS/Tailwind\n(Dark / Light / System)"]
+  end
+
+  Z --> DB
+  E --> DB
+  DB --> L
+  DB --> H
+  DB <--> W
+```
+
 1. **Vision & Zone Engine** (`trackemcam/engine/`) — camera source abstraction (RTSP, webcam, video file, simulation) with credential redaction, pluggable QR/ArUco detectors with optional prefix filters, normalized polygon/rectangle zone tracking (`zone.entered`, `zone.exited`, `tracking.lost`), and SHA-256-verified evidence snapshots.
 2. **Delivery & Output Adapters** (`trackemcam/adapters/`) — `local_only` by default, plus `http_receiver_v1` backed by a persistent SQLite outbox (`(event_id, destination_id)`) with exponential backoff, destination URL binding, strict TLS, and redirects disabled.
-3. **Monitor Console UI** (`trackemcam/web/`) — proposed **FastAPI + Web UI** industrial gate / SCADA console covering `Monitor`, `Cameras & Zones`, `Events & Evidence`, `Delivery Queue`, `Settings`, and `Diagnostics`.
+3. **Monitor Console UI** (`trackemcam/web/`) — **FastAPI + Web UI** industrial gate / SCADA console covering `Monitor`, `Cameras & Zones`, `Events & Evidence`, `Delivery Queue`, `Settings`, and `Diagnostics`.
 
 ## Data Layer
 

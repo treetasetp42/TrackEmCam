@@ -93,6 +93,8 @@ class DetectorConfig(BaseModel):
     type: DetectorType
     enabled: bool = True
     dictionary: str = "DICT_4X4_50"
+    payloadPrefix: str = "ARUCO_"
+    detectInverted: bool = True
 
 
 class ZoneConfig(BaseModel):
