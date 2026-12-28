@@ -236,5 +236,7 @@ config/*.local.yaml
 build/
 dist/
 node_modules/
+*.tsbuildinfo
+
 
 

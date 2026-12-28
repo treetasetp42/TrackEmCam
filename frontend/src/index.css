@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0b0f14;
+  --bg-panel: #11161d;
+  --bg-elevated: #161d26;
+  --bg-hover: #1c2430;
+  --border-subtle: #232d3b;
+  --border-strong: #324052;
+  --text-primary: #e6edf5;
+  --text-secondary: #98a6b8;
+  --text-muted: #69788b;
+  --sem-green: #22c55e;
+  --sem-amber: #f59e0b;
+  --sem-red: #ef4444;
+  --sem-cyan: #38bdf8;
+  --sem-gray: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.font-mono-tab {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes zonePulse {
+  0% {
+    stroke-opacity: 1;
+    fill-opacity: 0.34;
+  }
+  50% {
+    stroke-opacity: 0.9;
+    fill-opacity: 0.16;
+  }
+  100% {
+    stroke-opacity: 1;
+    fill-opacity: 0.34;
+  }
+}
+
+.zone-pulse {
+  animation: zonePulse 0.7s ease-in-out infinite;
+}
+
+/* Crisp industrial scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1218;
+}
+::-webkit-scrollbar-thumb {
+  background: #283342;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #364559;
+}

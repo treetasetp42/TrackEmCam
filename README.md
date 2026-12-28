@@ -2,7 +2,28 @@
 
 **TrackEmCam** (*"Track 'em Cam"*) is a standalone, open-source multi-camera monitoring tool with QR/ArUco zone tracking, local evidence capture, and reliable webhook/API delivery.
 
-> **Status:** Design & architecture milestone. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full system design, SQLite WAL schema, UI wireframe, and Milestone-1 folder layout before feature implementation begins.
+> **Status:** Milestone 1 implemented on branch (`feat/milestone-1-core`) — WAL-mode SQLite layer, simulation engine with real OpenCV QR/ArUco detection, SHA-256 evidence capture, `http_receiver_v1` outbox adapter, FastAPI service, and Vite + React + TypeScript + Tailwind operator console. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+
+## Quickstart (Simulation Mode)
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+
+# Run the console (serves pre-built static UI at http://127.0.0.1:8080)
+.venv/bin/trackemcam
+
+# Run tests (disposable temp directories + fake HTTP receiver)
+.venv/bin/pytest -v
+```
+
+### Frontend Development
+
+```bash
+npm --prefix frontend install
+npm --prefix frontend run build   # outputs static bundle to trackemcam/web/static/
+npm --prefix frontend run dev     # optional live dev server proxying /api and /ws
+```
 
 ## Goals
 
