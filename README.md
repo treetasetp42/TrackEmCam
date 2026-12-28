@@ -1,8 +1,10 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-horizontal-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-horizontal-light.png" />
-  <img alt="TrackEmCam" src="docs/assets/logo-horizontal-light.png" width="360" />
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-long-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-long-light.png" />
+    <img alt="TrackEmCam" src="docs/assets/logo-long-light.png" width="640" />
+  </picture>
+</p>
 
 **TrackEmCam** (*"Track 'em Cam"*) is a standalone, open-source multi-camera monitoring tool with QR/ArUco zone tracking, local evidence capture, and reliable webhook/API delivery.
 
@@ -145,7 +147,8 @@ Theme-matched transparent PNG variants are stored under [`docs/assets/`](docs/as
 
 | Variant | Files | Recommended Use |
 |---|---|---|
-| **Horizontal lockup** | `logo-horizontal-dark.png`, `logo-horizontal-light.png` | README banner, documentation headers, wide screens |
+| **Long banner lockup** | `logo-long-dark.png`, `logo-long-light.png` | README top banner, wide documentation headers |
+| **Horizontal lockup** | `logo-horizontal-dark.png`, `logo-horizontal-light.png` | Compact headers, two-line lockup cards |
 | **Stacked lockup** | `logo-stacked-dark.png`, `logo-stacked-light.png` | Splash cards, social previews, vertical badges |
 | **Icon mark** | `logo-mark-dark.png`, `logo-mark-light.png` | Console top status bar & browser favicon |
 
