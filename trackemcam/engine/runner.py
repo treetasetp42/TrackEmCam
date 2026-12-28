@@ -35,6 +35,7 @@ class CameraRuntimeState:
     last_error: str | None = None
     latest_jpeg: bytes | None = None
     latest_detections: list[dict[str, Any]] = field(default_factory=list)
+    latest_filtered: list[dict[str, str]] = field(default_factory=list)
     active_zone_counts: dict[str, int] = field(default_factory=dict)
     zone_pulse_at: dict[str, float] = field(default_factory=dict)
 
@@ -51,6 +52,7 @@ class CameraRunner:
         repo: Repository,
         evidence_store: EvidenceStore,
         on_event: Callable[[dict[str, Any]], None] | None = None,
+        secret_resolver: Callable[[str | None], str | None] | None = None,
     ) -> None:
         self.camera = camera
         self.global_prefix = global_prefix
@@ -58,6 +60,7 @@ class CameraRunner:
         self.repo = repo
         self.evidence_store = evidence_store
         self.on_event = on_event
+        self.secret_resolver = secret_resolver
 
         self._lock = threading.RLock()
         self._stop_event = threading.Event()
@@ -79,7 +82,7 @@ class CameraRunner:
             if self._thread and self._thread.is_alive():
                 return
             self._stop_event.clear()
-            self._source = create_source(self.camera)
+            self._source = create_source(self.camera, secret_resolver=self.secret_resolver)
             self._thread = threading.Thread(
                 target=self._run_loop, name=f"cam-{self.camera.cameraId}", daemon=True
             )
@@ -104,7 +107,10 @@ class CameraRunner:
 
     def update_config(self, camera: CameraConfig, *, global_prefix: str, config_revision: str) -> None:
         with self._lock:
-            source_changed = self.camera.source.model_dump(mode="json") != camera.source.model_dump(mode="json")
+            source_changed = (
+                self.camera.source.model_dump(mode="json") != camera.source.model_dump(mode="json")
+                or self.camera.credentialRef != camera.credentialRef
+            )
             self.camera = camera
             self.global_prefix = global_prefix
             self.config_revision = config_revision
@@ -138,6 +144,7 @@ class CameraRunner:
                 "lastFrameAt": self.state.last_frame_at,
                 "lastError": self.state.last_error,
                 "detections": list(self.state.latest_detections),
+                "filteredDetections": list(self.state.latest_filtered),
                 "activeZoneCounts": dict(self.state.active_zone_counts),
                 "pulsingZones": pulsing_zones,
             }
@@ -171,6 +178,7 @@ class CameraRunner:
                 continue
 
             detections: list[TagDetection] = []
+            filtered_out: list[dict[str, str]] = []
             with self._lock:
                 detectors = list(self._detectors)
                 cam_prefix = self.camera.prefixFilter
@@ -179,6 +187,8 @@ class CameraRunner:
                 for item in det.detect(frame.image):
                     if matches_prefix_filter(item.payload, camera_prefix=cam_prefix, global_prefix=glob_prefix):
                         detections.append(item)
+                    else:
+                        filtered_out.append({"detectorType": item.detector_type, "payload": item.payload})
 
             mono_now = time.monotonic()
             transitions = self._tracker.process_frame(
@@ -226,6 +236,7 @@ class CameraRunner:
                 if jpg_bytes is not None:
                     self.state.latest_jpeg = jpg_bytes
                 self.state.active_zone_counts = self._tracker.active_counts_by_zone()
+                self.state.latest_filtered = filtered_out
                 self.state.latest_detections = [
                     {
                         "detectorType": d.detector_type,
@@ -246,10 +257,12 @@ class EngineManager:
         evidence_store: EvidenceStore,
         *,
         on_event: Callable[[dict[str, Any]], None] | None = None,
+        secret_resolver: Callable[[str | None], str | None] | None = None,
     ) -> None:
         self.repo = repo
         self.evidence_store = evidence_store
         self.on_event = on_event
+        self.secret_resolver = secret_resolver
         self._lock = threading.RLock()
         self._runners: dict[str, CameraRunner] = {}
         self.sync_from_db()
@@ -276,6 +289,7 @@ class EngineManager:
                         repo=self.repo,
                         evidence_store=self.evidence_store,
                         on_event=self.on_event,
+                        secret_resolver=self.secret_resolver,
                     )
             for stale_id in list(self._runners.keys() - seen):
                 self._runners[stale_id].stop()

@@ -11,11 +11,20 @@ from .base import BaseDetector, TagDetection, corners_to_normalized_geometry
 class ArucoMarkerDetector(BaseDetector):
     """Detects ArUco fiducial markers using cv2.aruco.ArucoDetector."""
 
-    def __init__(self, dictionary_name: str = "DICT_4X4_50") -> None:
+    def __init__(
+        self,
+        dictionary_name: str = "DICT_4X4_50",
+        *,
+        payload_prefix: str = "ARUCO_",
+        detect_inverted: bool = True,
+    ) -> None:
         self.dictionary_name = dictionary_name
+        self.payload_prefix = payload_prefix
+        self.detect_inverted = detect_inverted
         dict_id = getattr(cv2.aruco, dictionary_name, cv2.aruco.DICT_4X4_50)
         self._dictionary = cv2.aruco.getPredefinedDictionary(dict_id)
         self._params = cv2.aruco.DetectorParameters()
+        self._params.detectInvertedMarker = bool(detect_inverted)
         self._detector = cv2.aruco.ArucoDetector(self._dictionary, self._params)
 
     @property
@@ -36,7 +45,7 @@ class ArucoMarkerDetector(BaseDetector):
             detections.append(
                 TagDetection(
                     detector_type="aruco",
-                    payload=f"ARUCO_{int(marker_id)}",
+                    payload=f"{self.payload_prefix}{int(marker_id)}",
                     corners_px=corners,
                     bbox_norm=bbox_norm,
                     center_norm=center_norm,

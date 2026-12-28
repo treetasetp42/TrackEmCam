@@ -16,12 +16,43 @@ export function SettingsView({
   const [probeMsg, setProbeMsg] = useState<string | null>(null)
   const [configText, setConfigText] = useState('')
   const [diffSummary, setDiffSummary] = useState<string | null>(null)
+  const [globalMode, setGlobalMode] = useState<'simulation' | 'local' | 'webhook'>('local')
+  const [globalPrefix, setGlobalPrefix] = useState('')
+  const [evidenceSettings, setEvidenceSettings] = useState({
+    captureCrop: true,
+    captureFrame: false,
+    retentionDays: 14,
+    storagePath: 'data/evidence',
+  })
 
   const loadAll = async () => {
     const [dests, cfgPayload] = await Promise.all([api.destinations(), api.getConfig()])
     setDestinations(dests)
     setSelectedDest((prev) => dests.find((d) => d.destinationId === prev?.destinationId) ?? dests[0] ?? null)
     setConfigText(JSON.stringify(cfgPayload.config, null, 2))
+    const s = (cfgPayload.config.settings ?? {}) as {
+      mode?: 'simulation' | 'local' | 'webhook'
+      globalPrefixFilter?: string
+      evidence?: typeof evidenceSettings
+    }
+    if (s.mode) setGlobalMode(s.mode)
+    setGlobalPrefix(s.globalPrefixFilter ?? '')
+    if (s.evidence) setEvidenceSettings(s.evidence)
+  }
+
+  const handleSaveGlobalSettings = async () => {
+    try {
+      const res = await api.saveSettings({
+        mode: globalMode,
+        globalPrefixFilter: globalPrefix,
+        evidence: evidenceSettings,
+      })
+      await loadAll()
+      await onChanged()
+      notify(`Saved global settings (rev ${res.configRevision.slice(0, 8)})`, 'ok')
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Failed to save settings', 'err')
+    }
   }
 
   useEffect(() => {
@@ -97,7 +128,49 @@ export function SettingsView({
   }
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-auto p-4 xl:grid-cols-2">
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-auto p-4">
+      {/* Global Detection Settings */}
+      <section className="flex flex-col gap-3 border border-[#232d3b] bg-[#11161d] p-4">
+        <div className="flex items-center justify-between border-b border-[#232d3b] pb-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#e6edf5]">
+            Global Detection Settings
+          </h2>
+          <button
+            onClick={handleSaveGlobalSettings}
+            className="inline-flex items-center gap-1 border border-[#38bdf8]/60 bg-[#38bdf8]/15 px-3 py-1 text-[11px] font-semibold text-[#7dd3fc]"
+          >
+            <Save className="h-3 w-3" /> Save Settings
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="text-[11px] text-[#98a6b8]">Global Prefix Filter (blank = accept all QR &amp; ArUco tags)</span>
+            <input
+              value={globalPrefix}
+              onChange={(e) => setGlobalPrefix(e.target.value)}
+              placeholder="e.g. PALLET_ID_ or leave blank for all"
+              className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-xs text-[#e6edf5]"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-[11px] text-[#98a6b8]">Default Mode</span>
+            <select
+              value={globalMode}
+              onChange={(e) => setGlobalMode(e.target.value as 'simulation' | 'local' | 'webhook')}
+              className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5]"
+            >
+              <option value="simulation">simulation</option>
+              <option value="local">local</option>
+              <option value="webhook">webhook</option>
+            </select>
+          </label>
+        </div>
+        <p className="text-[11px] text-[#69788b]">
+          Applies to every camera set to &quot;Inherit global filter&quot;. For ArUco markers, match the camera&apos;s ArUco Payload Prefix (e.g. <code>PALLET_ID_</code>) or leave this filter blank.
+        </p>
+      </section>
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-2">
       {/* Destinations & Output Adapters */}
       <section className="flex flex-col gap-3 border border-[#232d3b] bg-[#11161d] p-4">
         <div className="flex items-center justify-between border-b border-[#232d3b] pb-2">
@@ -296,6 +369,7 @@ export function SettingsView({
           Inline secrets (passwords, API keys, URL userinfo credentials) are automatically rejected on import and never exported.
         </p>
       </section>
+      </div>
     </div>
   )
 }

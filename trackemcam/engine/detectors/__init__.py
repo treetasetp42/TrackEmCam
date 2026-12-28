@@ -15,7 +15,13 @@ def build_detectors(configs: list[DetectorConfig]) -> list[BaseDetector]:
         if cfg.type == "qr":
             detectors.append(QrDetector())
         elif cfg.type == "aruco":
-            detectors.append(ArucoMarkerDetector(dictionary_name=cfg.dictionary))
+            detectors.append(
+                ArucoMarkerDetector(
+                    dictionary_name=cfg.dictionary,
+                    payload_prefix=cfg.payloadPrefix,
+                    detect_inverted=cfg.detectInverted,
+                )
+            )
     return detectors
 
 

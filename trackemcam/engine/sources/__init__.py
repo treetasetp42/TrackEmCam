@@ -9,16 +9,21 @@ from trackemcam.config.schema import (
 )
 
 from .base import BaseSource, CameraFrame
-from .capture import RtspSource, VideoFileSource, WebcamSource
+from .capture import RtspSource, SecretResolver, VideoFileSource, WebcamSource
 from .simulation import SimulationSource
 
 
-def create_source(camera: CameraConfig) -> BaseSource:
+def create_source(camera: CameraConfig, *, secret_resolver: SecretResolver | None = None) -> BaseSource:
     src = camera.source
     if isinstance(src, SimulationSourceConfig):
         return SimulationSource(camera.cameraId, src)
     if isinstance(src, RtspSourceConfig):
-        return RtspSource(camera.cameraId, src, credential_ref=camera.credentialRef)
+        return RtspSource(
+            camera.cameraId,
+            src,
+            credential_ref=camera.credentialRef,
+            secret_resolver=secret_resolver,
+        )
     if isinstance(src, WebcamSourceConfig):
         return WebcamSource(camera.cameraId, src)
     if isinstance(src, VideoFileSourceConfig):

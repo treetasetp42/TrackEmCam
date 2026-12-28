@@ -8,6 +8,8 @@ import re
 from collections.abc import Iterable
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from .secret_store import SecretStore, is_dpapi_ref
+
 _SENSITIVE_QUERY_KEYS = frozenset(
     {"token", "access_token", "api_key", "apikey", "key", "secret", "password", "passwd", "sig", "signature", "auth"}
 )
@@ -20,16 +22,21 @@ _KV_SECRET_PATTERN = re.compile(
 )
 
 
-def resolve_credential(credential_ref: str | None) -> str | None:
-    """Resolve a named credential reference strictly from environment variables.
+def resolve_credential(credential_ref: str | None, *, secret_store: SecretStore | None = None) -> str | None:
+    """Resolve a named credential reference from environment variables or local DPAPI store.
 
-    Supports ``env:VAR_NAME`` or bare ``VAR_NAME``. Never accepts inline secret values.
+    Supports ``env:VAR_NAME``, bare ``VAR_NAME``, and ``dpapi:KEY_NAME``.
+    Never accepts inline secret values.
     """
     if not credential_ref:
         return None
     ref = credential_ref.strip()
     if not ref:
         return None
+    if is_dpapi_ref(ref):
+        if secret_store is None:
+            return None
+        return secret_store.get_secret(ref)
     if ref.lower().startswith("env:"):
         var_name = ref[4:].strip()
     else:

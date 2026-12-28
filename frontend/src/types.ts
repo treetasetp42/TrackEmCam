@@ -48,6 +48,8 @@ export interface DetectorConfig {
   type: 'qr' | 'aruco'
   enabled: boolean
   dictionary?: string
+  payloadPrefix?: string
+  detectInverted?: boolean
 }
 
 export interface CameraDetection {
@@ -55,6 +57,11 @@ export interface CameraDetection {
   payload: string
   bbox: [number, number, number, number]
   center: [number, number]
+}
+
+export interface FilteredDetection {
+  detectorType: string
+  payload: string
 }
 
 export interface CameraRuntime {
@@ -72,6 +79,7 @@ export interface CameraRuntime {
   lastFrameAt: string | null
   lastError: string | null
   detections: CameraDetection[]
+  filteredDetections?: FilteredDetection[]
   activeZoneCounts: Record<string, number>
   pulsingZones: string[]
 }
@@ -97,6 +105,9 @@ export interface CameraRecord {
   detectors: DetectorConfig[]
   prefixFilter: string | null
   credentialRef: string | null
+  credentialPresent?: boolean
+  credentialBackend?: 'dpapi' | 'env' | 'none'
+  dpapiSupported?: boolean
   zones: ZoneConfig[]
   runtime: CameraRuntime | null
   zoneOverlaps: { zoneAId: string; zoneAName: string; zoneBId: string; zoneBName: string; message: string }[]
@@ -225,6 +236,6 @@ export interface DiagnosticsPayload {
     tableCounts: Record<string, number>
   }
   cameras: CameraRuntime[]
-  credentials: { scope: string; credentialRef: string; present: boolean }[]
+  credentials: { scope: string; credentialRef: string; present: boolean; backend?: string }[]
   logs: { timestamp: string; level: string; logger: string; message: string }[]
 }
