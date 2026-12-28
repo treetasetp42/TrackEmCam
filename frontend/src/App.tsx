@@ -8,9 +8,12 @@ import {
   Settings,
   AlertTriangle,
   Bell,
+  Moon,
+  Sun,
 } from 'lucide-react'
 import type { CameraRecord, EventRow, HealthSnapshot, OutboxItem, ViewKey } from './types'
 import { api, fmtTime } from './api'
+import { useTheme } from './theme'
 import { MonitorView } from './components/MonitorView'
 import { CamerasZonesView } from './components/CamerasZonesView'
 import { EventsEvidenceView } from './components/EventsEvidenceView'
@@ -29,6 +32,7 @@ const NAV_ITEMS: { key: ViewKey; label: string; icon: React.ComponentType<{ clas
 ]
 
 export function App() {
+  const { preference: themePreference, setPreference: setThemePreference, resolved: resolvedTheme } = useTheme()
   const [view, setView] = useState<ViewKey>('monitor')
   const [health, setHealth] = useState<HealthSnapshot | null>(null)
   const [cameras, setCameras] = useState<CameraRecord[]>([])
@@ -125,16 +129,20 @@ export function App() {
   const modeTone = health?.mode === 'WEBHOOK' ? 'cyan' : health?.mode === 'LOCAL' ? 'green' : 'gray'
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#0b0f14] text-[#e6edf5]">
+    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* 1. Top status bar */}
-      <header className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[#232d3b] bg-[#11161d] px-3">
+      <header className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 font-semibold tracking-tight text-[#e6edf5]">
-            <span className="inline-block h-2.5 w-2.5 bg-[#38bdf8]" />
+          <div className="flex items-center gap-2 font-semibold tracking-tight text-[var(--text-primary)]">
+            <img
+              src={resolvedTheme === 'dark' ? '/brand/logo-mark-dark.png' : '/brand/logo-mark-light.png'}
+              alt="TrackEmCam logo"
+              className="h-6 w-6 object-contain"
+            />
             <span className="text-sm">TrackEmCam</span>
-            <span className="text-[10px] font-mono-tab text-[#69788b]">v{health?.version ?? '0.1.0'}</span>
+            <span className="text-[10px] font-mono-tab text-[var(--text-muted)]">v{health?.version ?? '0.1.0'}</span>
           </div>
-          <span className="h-4 w-px bg-[#232d3b]" />
+          <span className="h-4 w-px bg-[var(--border-subtle)]" />
           <StatusBadge label={`MODE: ${health?.mode ?? 'SIM'}`} tone={modeTone} />
           <StatusBadge
             label={`CAMS: ${health?.cameras.live ?? 0}/${health?.cameras.enabled ?? 0} LIVE`}
@@ -157,23 +165,31 @@ export function App() {
           />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <span
-            className="hidden items-center gap-1.5 font-mono-tab text-[11px] text-[#98a6b8] sm:inline-flex"
+            className="hidden items-center gap-1.5 font-mono-tab text-[11px] text-[var(--text-secondary)] sm:inline-flex"
             title="Live telemetry link"
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${wsConnected ? 'bg-[#22c55e]' : 'bg-[#f59e0b]'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${wsConnected ? 'bg-[var(--sem-green)]' : 'bg-[var(--sem-amber)]'}`} />
             {wsConnected ? 'WS LIVE' : 'WS RECONNECTING'}
           </span>
-          <span className="font-mono-tab text-[11px] text-[#e6edf5]">
+          <span className="font-mono-tab text-[11px] text-[var(--text-primary)]">
             {fmtTime(health?.utcNow)}
           </span>
+          <button
+            id="btn-theme-toggle"
+            onClick={() => setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
+            className="inline-flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            {resolvedTheme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
           <button
             onClick={() => setView('queue')}
             className={`inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] font-mono-tab ${
               alertCount > 0
-                ? 'border-[#f59e0b]/60 bg-[#f59e0b]/15 text-[#fbbf24]'
-                : 'border-[#232d3b] bg-[#161d26] text-[#98a6b8]'
+                ? 'border-[var(--sem-amber-border)] bg-[var(--sem-amber-bg)] text-[var(--sem-amber-text)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
             }`}
           >
             {alertCount > 0 ? <AlertTriangle className="h-3 w-3" /> : <Bell className="h-3 w-3" />}
@@ -185,7 +201,7 @@ export function App() {
       {/* Main body: Left rail + workspace */}
       <div className="flex min-h-0 flex-1">
         {/* 2. Left navigation rail */}
-        <nav className="flex w-48 shrink-0 flex-col border-r border-[#232d3b] bg-[#0e1319] py-2">
+        <nav className="flex w-48 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-rail)] py-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = view === item.key
@@ -197,8 +213,8 @@ export function App() {
                 onClick={() => setView(item.key)}
                 className={`flex items-center justify-between gap-2 border-l-2 px-3 py-2 text-left text-xs font-medium transition-colors ${
                   active
-                    ? 'border-l-[#38bdf8] bg-[#161d26] text-[#e6edf5]'
-                    : 'border-l-transparent text-[#98a6b8] hover:bg-[#141a22] hover:text-[#e6edf5]'
+                    ? 'border-l-[var(--sem-cyan)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                    : 'border-l-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-header)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 truncate">
@@ -206,14 +222,14 @@ export function App() {
                   <span className="truncate">{item.label}</span>
                 </span>
                 {showQueueBadge && (
-                  <span className="font-mono-tab text-[10px] text-[#fbbf24]">
+                  <span className="font-mono-tab text-[10px] text-[var(--sem-amber-text)]">
                     {outboxSummary.needs_review > 0 ? `!${outboxSummary.needs_review}` : pendingCount}
                   </span>
                 )}
               </button>
             )
           })}
-          <div className="mt-auto border-t border-[#232d3b] px-3 pt-2.5 pb-1 text-[10px] font-mono-tab text-[#69788b]">
+          <div className="mt-auto border-t border-[var(--border-subtle)] px-3 pt-2.5 pb-1 text-[10px] font-mono-tab text-[var(--text-muted)]">
             rev: {health?.configRevision ?? '—'}
           </div>
         </nav>
@@ -273,7 +289,15 @@ export function App() {
               notify={notify}
             />
           )}
-          {view === 'settings' && <SettingsView notify={notify} onChanged={refreshAll} />}
+          {view === 'settings' && (
+            <SettingsView
+              notify={notify}
+              onChanged={refreshAll}
+              themePreference={themePreference}
+              resolvedTheme={resolvedTheme}
+              onChangeTheme={setThemePreference}
+            />
+          )}
           {view === 'diagnostics' && <DiagnosticsView />}
 
           {/* Toast feedback */}
@@ -281,8 +305,8 @@ export function App() {
             <div
               className={`absolute bottom-3 right-3 border px-3 py-2 text-xs font-medium ${
                 toast.tone === 'ok'
-                  ? 'border-[#22c55e]/50 bg-[#11161d] text-[#4ade80]'
-                  : 'border-[#f59e0b]/60 bg-[#11161d] text-[#fbbf24]'
+                  ? 'border-[var(--sem-green-border)] bg-[var(--bg-panel)] text-[var(--sem-green-text)]'
+                  : 'border-[var(--sem-amber-border)] bg-[var(--bg-panel)] text-[var(--sem-amber-text)]'
               }`}
             >
               {toast.msg}
@@ -292,7 +316,7 @@ export function App() {
       </div>
 
       {/* 4. Bottom micro-strip */}
-      <footer className="flex h-7 shrink-0 items-center justify-between border-t border-[#232d3b] bg-[#0e1319] px-3 text-[10px] font-mono-tab text-[#98a6b8]">
+      <footer className="flex h-7 shrink-0 items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-rail)] px-3 text-[10px] font-mono-tab text-[var(--text-secondary)]">
         <div className="truncate">
           {lastEvent
             ? `Last: ${lastEvent.event.cameraId} / ${lastEvent.event.zoneName} / ${lastEvent.event.qrPayload} (${lastEvent.event.eventType})`

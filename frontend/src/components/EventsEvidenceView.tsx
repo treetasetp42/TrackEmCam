@@ -45,21 +45,21 @@ export function EventsEvidenceView({
   return (
     <div className="flex h-full min-h-0">
       {/* Left table */}
-      <div className="flex min-w-0 flex-1 flex-col border-r border-[#232d3b]">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#232d3b] bg-[#11161d] px-3 py-2">
+      <div className="flex min-w-0 flex-1 flex-col border-r border-[var(--border-subtle)]">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-2">
           <div className="relative flex-1 min-w-44 max-w-xs">
-            <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#69788b]" />
+            <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter tag, zone, event ID…"
-              className="w-full border border-[#232d3b] bg-[#0b0f14] py-1 pl-7 pr-2 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+              className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-1 pl-7 pr-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
             />
           </div>
           <select
             value={cameraFilter}
             onChange={(e) => setCameraFilter(e.target.value)}
-            className="border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#cbd5e1] outline-none"
+            className="border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-body)] outline-none"
           >
             <option value="">All cameras</option>
             {cameras.map((cid) => (
@@ -71,7 +71,7 @@ export function EventsEvidenceView({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#cbd5e1] outline-none"
+            className="border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-body)] outline-none"
           >
             <option value="">All delivery states</option>
             <option value="accepted">Accepted</option>
@@ -81,7 +81,7 @@ export function EventsEvidenceView({
           </select>
           <button
             onClick={onRefresh}
-            className="ml-auto inline-flex items-center gap-1 border border-[#232d3b] bg-[#161d26] px-2 py-1 text-[11px] text-[#cbd5e1] hover:border-[#324052]"
+            className="ml-auto inline-flex items-center gap-1 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] text-[var(--text-body)] hover:border-[var(--border-strong)]"
           >
             <RefreshCw className="h-3 w-3" /> Refresh
           </button>
@@ -89,8 +89,8 @@ export function EventsEvidenceView({
 
         <div className="flex-1 overflow-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 bg-[#141a22] text-[10px] uppercase tracking-wider text-[#98a6b8]">
-              <tr className="border-b border-[#232d3b]">
+            <thead className="sticky top-0 bg-[var(--bg-header)] text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+              <tr className="border-b border-[var(--border-subtle)]">
                 <th className="px-3 py-2">Confirmed (UTC)</th>
                 <th className="px-3 py-2">Event</th>
                 <th className="px-3 py-2">Tag Payload</th>
@@ -98,10 +98,10 @@ export function EventsEvidenceView({
                 <th className="px-3 py-2">Delivery</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1f2835]">
+            <tbody className="divide-y divide-[var(--border-row)]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-[#69788b]">
+                  <td colSpan={5} className="px-3 py-8 text-center text-[var(--text-muted)]">
                     No observation events match the current filters.
                   </td>
                 </tr>
@@ -115,18 +115,18 @@ export function EventsEvidenceView({
                     <tr
                       key={row.event.eventId}
                       onClick={() => onSelectEvent(row)}
-                      className={`cursor-pointer ${isSel ? 'bg-[#1c2430]' : 'hover:bg-[#141a22]'}`}
+                      className={`cursor-pointer ${isSel ? 'bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-header)]'}`}
                     >
-                      <td className="px-3 py-2 font-mono-tab text-[11px] text-[#98a6b8] whitespace-nowrap">
+                      <td className="px-3 py-2 font-mono-tab text-[11px] text-[var(--text-secondary)] whitespace-nowrap">
                         {fmtDateTime(row.event.confirmedAt)}
                       </td>
-                      <td className="px-3 py-2 font-mono-tab text-[11px] text-[#38bdf8] whitespace-nowrap">
+                      <td className="px-3 py-2 font-mono-tab text-[11px] text-[var(--sem-cyan)] whitespace-nowrap">
                         {row.event.eventType}
                       </td>
-                      <td className="px-3 py-2 font-mono-tab font-semibold text-[#e6edf5]">
+                      <td className="px-3 py-2 font-mono-tab font-semibold text-[var(--text-primary)]">
                         {row.event.qrPayload}
                       </td>
-                      <td className="px-3 py-2 text-[#cbd5e1]">
+                      <td className="px-3 py-2 text-[var(--text-body)]">
                         {row.event.cameraId} · {row.event.zoneName}
                       </td>
                       <td className="px-3 py-2">
@@ -142,14 +142,14 @@ export function EventsEvidenceView({
       </div>
 
       {/* Right inspector: Evidence crop + v1 JSON payload */}
-      <aside className="flex w-96 shrink-0 flex-col overflow-auto bg-[#11161d] p-3 gap-3">
+      <aside className="flex w-96 shrink-0 flex-col overflow-auto bg-[var(--bg-panel)] p-3 gap-3">
         {!active ? (
-          <div className="p-4 text-xs text-[#69788b]">Select an event to inspect evidence and payload.</div>
+          <div className="p-4 text-xs text-[var(--text-muted)]">Select an event to inspect evidence and payload.</div>
         ) : (
           <>
-            <section className="space-y-2 border-b border-[#232d3b] pb-3">
+            <section className="space-y-2 border-b border-[var(--border-subtle)] pb-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Evidence Snapshot
                 </h3>
                 {evidence && (
@@ -160,7 +160,7 @@ export function EventsEvidenceView({
                 )}
               </div>
               {evidence && !evidence.purged_at ? (
-                <div className="border border-[#232d3b] bg-[#080b0f] p-1">
+                <div className="border border-[var(--border-subtle)] bg-[var(--bg-video)] p-1">
                   <img
                     src={`/api/evidence/${encodeURIComponent(evidence.evidence_id)}`}
                     alt="Evidence crop"
@@ -168,14 +168,14 @@ export function EventsEvidenceView({
                   />
                 </div>
               ) : (
-                <div className="flex h-36 items-center justify-center border border-dashed border-[#324052] text-xs text-[#69788b]">
+                <div className="flex h-36 items-center justify-center border border-dashed border-[var(--border-strong)] text-xs text-[var(--text-muted)]">
                   {evidence?.purged_at ? 'Evidence expired & purged' : 'No snapshot stored'}
                 </div>
               )}
               {evidence && (
-                <div className="space-y-1 text-[10px] font-mono-tab text-[#98a6b8]">
+                <div className="space-y-1 text-[10px] font-mono-tab text-[var(--text-secondary)]">
                   <div className="break-all">
-                    sha256: <span className="text-[#cbd5e1]">{evidence.sha256}</span>
+                    sha256: <span className="text-[var(--text-body)]">{evidence.sha256}</span>
                   </div>
                   <div>
                     size: {evidence.width}×{evidence.height} · {(evidence.byte_size / 1024).toFixed(1)} KB
@@ -185,32 +185,32 @@ export function EventsEvidenceView({
               )}
             </section>
 
-            <section className="space-y-2 border-b border-[#232d3b] pb-3">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+            <section className="space-y-2 border-b border-[var(--border-subtle)] pb-3">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Delivery Receipts
               </h3>
               <div className="space-y-1.5">
                 {active.deliveries.map((d) => (
-                  <div key={d.destinationId} className="border border-[#232d3b] bg-[#161d26] p-2 text-[11px]">
+                  <div key={d.destinationId} className="border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 text-[11px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#e6edf5]">{d.destinationName}</span>
+                      <span className="font-medium text-[var(--text-primary)]">{d.destinationName}</span>
                       <StatusBadge
                         label={d.adapterType === 'local_only' ? 'LOCAL' : d.status.replace('_', ' ')}
                         tone={d.adapterType === 'local_only' ? 'gray' : deliveryTone(d.status)}
                       />
                     </div>
-                    <div className="mt-1 truncate font-mono-tab text-[10px] text-[#69788b]">{d.boundBaseUrl}</div>
-                    {d.lastError && <div className="mt-1 text-[10px] text-[#fbbf24]">{d.lastError}</div>}
+                    <div className="mt-1 truncate font-mono-tab text-[10px] text-[var(--text-muted)]">{d.boundBaseUrl}</div>
+                    {d.lastError && <div className="mt-1 text-[10px] text-[var(--sem-amber-text)]">{d.lastError}</div>}
                   </div>
                 ))}
               </div>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Observation JSON (v1)
               </h3>
-              <pre className="overflow-auto whitespace-pre-wrap break-all border border-[#232d3b] bg-[#0b0f14] p-2.5 text-[10px] leading-relaxed font-mono-tab text-[#cbd5e1]">
+              <pre className="overflow-auto whitespace-pre-wrap break-all border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 text-[10px] leading-relaxed font-mono-tab text-[var(--text-body)]">
                 {JSON.stringify(active.event, null, 2)}
               </pre>
             </section>

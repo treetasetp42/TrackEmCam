@@ -52,9 +52,9 @@ export function DeliveryQueueView({
 
   return (
     <div className="flex h-full min-h-0">
-      <div className="flex min-w-0 flex-1 flex-col border-r border-[#232d3b]">
+      <div className="flex min-w-0 flex-1 flex-col border-r border-[var(--border-subtle)]">
         {/* Tab bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#232d3b] bg-[#11161d] px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-2">
           <div className="flex items-center gap-1">
             {TABS.map((t) => {
               const cnt = t.key ? summary[t.key as keyof typeof summary] : Object.values(summary).reduce((a, b) => a + b, 0)
@@ -64,18 +64,18 @@ export function DeliveryQueueView({
                   onClick={() => onStatusFilter(t.key)}
                   className={`border px-2.5 py-1 text-[11px] font-mono-tab ${
                     statusFilter === t.key
-                      ? 'border-[#38bdf8] bg-[#38bdf8]/15 text-[#7dd3fc]'
-                      : 'border-[#232d3b] bg-[#161d26] text-[#98a6b8] hover:text-[#e6edf5]'
+                      ? 'border-[var(--sem-cyan)] bg-[var(--sem-cyan-bg)] text-[var(--sem-cyan-text)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {t.label} <span className="text-[#69788b]">({cnt})</span>
+                  {t.label} <span className="text-[var(--text-muted)]">({cnt})</span>
                 </button>
               )
             })}
           </div>
           <button
             onClick={() => onRefresh()}
-            className="inline-flex items-center gap-1 border border-[#232d3b] bg-[#161d26] px-2 py-1 text-[11px] text-[#cbd5e1]"
+            className="inline-flex items-center gap-1 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] text-[var(--text-body)]"
           >
             <RefreshCw className="h-3 w-3" /> Refresh
           </button>
@@ -83,8 +83,8 @@ export function DeliveryQueueView({
 
         <div className="flex-1 overflow-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 bg-[#141a22] text-[10px] uppercase tracking-wider text-[#98a6b8]">
-              <tr className="border-b border-[#232d3b]">
+            <thead className="sticky top-0 bg-[var(--bg-header)] text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+              <tr className="border-b border-[var(--border-subtle)]">
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2">Destination / Bound URL</th>
                 <th className="px-3 py-2">Tag / Zone</th>
@@ -92,10 +92,10 @@ export function DeliveryQueueView({
                 <th className="px-3 py-2">Next Retry / Receipt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1f2835]">
+            <tbody className="divide-y divide-[var(--border-row)]">
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-[#69788b]">
+                  <td colSpan={5} className="px-3 py-8 text-center text-[var(--text-muted)]">
                     Queue is empty for this filter.
                   </td>
                 </tr>
@@ -107,7 +107,7 @@ export function DeliveryQueueView({
                     <tr
                       key={`${item.eventId}-${item.destinationId}`}
                       onClick={() => loadAttempts(item)}
-                      className={`cursor-pointer ${isSel ? 'bg-[#1c2430]' : 'hover:bg-[#141a22]'}`}
+                      className={`cursor-pointer ${isSel ? 'bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-header)]'}`}
                     >
                       <td className="px-3 py-2">
                         <StatusBadge
@@ -116,27 +116,27 @@ export function DeliveryQueueView({
                         />
                       </td>
                       <td className="px-3 py-2">
-                        <div className="flex items-center gap-1.5 font-medium text-[#e6edf5]">
+                        <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
                           {item.destinationName}
                           {item.urlDrifted && (
-                            <span title="Bound URL differs from current destination URL" className="text-[#fbbf24]">
+                            <span title="Bound URL differs from current destination URL" className="text-[var(--sem-amber-text)]">
                               <AlertTriangle className="h-3.5 w-3.5" />
                             </span>
                           )}
                         </div>
-                        <div className="max-w-xs truncate font-mono-tab text-[10px] text-[#69788b]">
+                        <div className="max-w-xs truncate font-mono-tab text-[10px] text-[var(--text-muted)]">
                           {item.boundBaseUrl}
                         </div>
                       </td>
                       <td className="px-3 py-2">
-                        <div className="font-mono-tab font-semibold text-[#e6edf5]">{item.qrPayload}</div>
-                        <div className="text-[10px] text-[#98a6b8]">{item.zoneName}</div>
+                        <div className="font-mono-tab font-semibold text-[var(--text-primary)]">{item.qrPayload}</div>
+                        <div className="text-[10px] text-[var(--text-secondary)]">{item.zoneName}</div>
                       </td>
-                      <td className="px-3 py-2 font-mono-tab text-[#cbd5e1]">
+                      <td className="px-3 py-2 font-mono-tab text-[var(--text-body)]">
                         {item.attemptCount}
                         {item.lastHttpStatus ? ` · HTTP ${item.lastHttpStatus}` : ''}
                       </td>
-                      <td className="px-3 py-2 font-mono-tab text-[10px] text-[#98a6b8]">
+                      <td className="px-3 py-2 font-mono-tab text-[10px] text-[var(--text-secondary)]">
                         {item.acceptedAt
                           ? `Accepted ${fmtDateTime(item.acceptedAt)}`
                           : item.nextAttemptAt
@@ -153,23 +153,23 @@ export function DeliveryQueueView({
       </div>
 
       {/* Attempt inspector drawer */}
-      <aside className="flex w-96 shrink-0 flex-col overflow-auto bg-[#11161d] p-3 gap-3">
+      <aside className="flex w-96 shrink-0 flex-col overflow-auto bg-[var(--bg-panel)] p-3 gap-3">
         {!selected ? (
-          <div className="p-4 text-xs text-[#69788b]">Select an outbox entry to inspect attempts or run operator actions.</div>
+          <div className="p-4 text-xs text-[var(--text-muted)]">Select an outbox entry to inspect attempts or run operator actions.</div>
         ) : (
           <>
-            <section className="space-y-2 border-b border-[#232d3b] pb-3">
+            <section className="space-y-2 border-b border-[var(--border-subtle)] pb-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Outbox Item
                 </h3>
                 <StatusBadge label={selected.status.replace('_', ' ')} tone={deliveryTone(selected.status)} />
               </div>
-              <div className="space-y-1 text-[11px] font-mono-tab text-[#98a6b8]">
-                <div className="truncate">eventId: <span className="text-[#e6edf5]">{selected.eventId}</span></div>
-                <div className="truncate">bound: <span className="text-[#cbd5e1]">{selected.boundBaseUrl}</span></div>
+              <div className="space-y-1 text-[11px] font-mono-tab text-[var(--text-secondary)]">
+                <div className="truncate">eventId: <span className="text-[var(--text-primary)]">{selected.eventId}</span></div>
+                <div className="truncate">bound: <span className="text-[var(--text-body)]">{selected.boundBaseUrl}</span></div>
                 {selected.urlDrifted && (
-                  <div className="border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-1.5 text-[10px] text-[#fbbf24]">
+                  <div className="border border-[var(--sem-amber-border)] bg-[var(--sem-amber-bg)] p-1.5 text-[10px] text-[var(--sem-amber-text)]">
                     URL drifted: destination now points to {selected.currentBaseUrl}, but this event stays bound to {selected.boundBaseUrl}.
                   </div>
                 )}
@@ -180,7 +180,7 @@ export function DeliveryQueueView({
                     onClick={() =>
                       doAction('Requeued and processed delivery', () => api.retryOutbox(selected.eventId, selected.destinationId), selected)
                     }
-                    className="inline-flex items-center gap-1 border border-[#38bdf8]/50 bg-[#38bdf8]/12 px-2 py-1 text-[11px] text-[#7dd3fc]"
+                    className="inline-flex items-center gap-1 border border-[var(--sem-cyan-border)] bg-[var(--sem-cyan-bg)] px-2 py-1 text-[11px] text-[var(--sem-cyan-text)]"
                   >
                     <RotateCcw className="h-3 w-3" /> Retry Now
                   </button>
@@ -188,7 +188,7 @@ export function DeliveryQueueView({
                     onClick={() =>
                       doAction('Receipt check completed', () => api.checkReceipt(selected.eventId, selected.destinationId), selected)
                     }
-                    className="inline-flex items-center gap-1 border border-[#22c55e]/50 bg-[#22c55e]/12 px-2 py-1 text-[11px] text-[#4ade80]"
+                    className="inline-flex items-center gap-1 border border-[var(--sem-green-border)] bg-[var(--sem-green-bg)] px-2 py-1 text-[11px] text-[var(--sem-green-text)]"
                   >
                     <SearchCheck className="h-3 w-3" /> Check Receipt
                   </button>
@@ -196,7 +196,7 @@ export function DeliveryQueueView({
                     onClick={() =>
                       doAction('Marked as reviewed', () => api.reviewOutbox(selected.eventId, selected.destinationId), selected)
                     }
-                    className="inline-flex items-center gap-1 border border-[#324052] bg-[#161d26] px-2 py-1 text-[11px] text-[#cbd5e1]"
+                    className="inline-flex items-center gap-1 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] text-[var(--text-body)]"
                   >
                     <Check className="h-3 w-3" /> Mark Reviewed
                   </button>
@@ -205,23 +205,23 @@ export function DeliveryQueueView({
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Attempt Audit Log ({attempts.length})
               </h3>
               {attempts.length === 0 ? (
-                <div className="text-xs text-[#69788b]">No HTTP attempts recorded yet (local-only or queued).</div>
+                <div className="text-xs text-[var(--text-muted)]">No HTTP attempts recorded yet (local-only or queued).</div>
               ) : (
                 <div className="space-y-2">
                   {attempts.map((a) => (
-                    <div key={a.attempt_id} className="border border-[#232d3b] bg-[#161d26] p-2 text-[10px] font-mono-tab">
+                    <div key={a.attempt_id} className="border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 text-[10px] font-mono-tab">
                       <div className="flex items-center justify-between">
-                        <span className="text-[#e6edf5]">
+                        <span className="text-[var(--text-primary)]">
                           #{a.attempt_number} {a.request_method} {a.http_status ?? 'ERR'}
                         </span>
-                        <span className="text-[#69788b]">{a.duration_ms} ms</span>
+                        <span className="text-[var(--text-muted)]">{a.duration_ms} ms</span>
                       </div>
-                      <div className="mt-1 truncate text-[#98a6b8]">{a.outcome} · {a.request_url}</div>
-                      {a.error_detail && <div className="mt-1 text-[#fbbf24]">{a.error_detail}</div>}
+                      <div className="mt-1 truncate text-[var(--text-secondary)]">{a.outcome} · {a.request_url}</div>
+                      {a.error_detail && <div className="mt-1 text-[var(--sem-amber-text)]">{a.error_detail}</div>}
                     </div>
                   ))}
                 </div>

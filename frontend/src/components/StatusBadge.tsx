@@ -3,19 +3,19 @@ import React from 'react'
 type Tone = 'green' | 'amber' | 'red' | 'cyan' | 'gray'
 
 const TONE_CLASSES: Record<Tone, string> = {
-  green: 'border-[#22c55e]/45 bg-[#22c55e]/12 text-[#4ade80]',
-  amber: 'border-[#f59e0b]/45 bg-[#f59e0b]/12 text-[#fbbf24]',
-  red: 'border-[#ef4444]/45 bg-[#ef4444]/12 text-[#f87171]',
-  cyan: 'border-[#38bdf8]/45 bg-[#38bdf8]/12 text-[#7dd3fc]',
-  gray: 'border-[#324052] bg-[#1c2430] text-[#cbd5e1]',
+  green: 'border-[var(--sem-green-border)] bg-[var(--sem-green-bg)] text-[var(--sem-green-text)]',
+  amber: 'border-[var(--sem-amber-border)] bg-[var(--sem-amber-bg)] text-[var(--sem-amber-text)]',
+  red: 'border-[var(--sem-red-border)] bg-[var(--sem-red-bg)] text-[var(--sem-red-text)]',
+  cyan: 'border-[var(--sem-cyan-border)] bg-[var(--sem-cyan-bg)] text-[var(--sem-cyan-text)]',
+  gray: 'border-[var(--sem-gray-border)] bg-[var(--sem-gray-bg)] text-[var(--sem-gray-text)]',
 }
 
 const DOT_CLASSES: Record<Tone, string> = {
-  green: 'bg-[#22c55e]',
-  amber: 'bg-[#f59e0b]',
-  red: 'bg-[#ef4444]',
-  cyan: 'bg-[#38bdf8]',
-  gray: 'bg-[#94a3b8]',
+  green: 'bg-[var(--sem-green)]',
+  amber: 'bg-[var(--sem-amber)]',
+  red: 'bg-[var(--sem-red)]',
+  cyan: 'bg-[var(--sem-cyan)]',
+  gray: 'bg-[var(--sem-gray)]',
 }
 
 export function StatusBadge({

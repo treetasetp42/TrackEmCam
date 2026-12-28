@@ -1,12 +1,27 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TrackEmCam — Operator Console</title>
     <meta name="description" content="Industrial multi-camera QR/ArUco zone monitoring, evidence capture, and webhook delivery console." />
+    <link rel="icon" type="image/png" href="/brand/favicon-dark-64.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/brand/favicon-64.png" media="(prefers-color-scheme: light)" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('trackemcam.theme') || 'dark';
+          var resolved =
+            pref === 'system'
+              ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+              : pref;
+          if (resolved !== 'light' && resolved !== 'dark') resolved = 'dark';
+          document.documentElement.setAttribute('data-theme', resolved);
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#0b0f14] text-[#e6edf5] antialiased">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

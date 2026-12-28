@@ -230,31 +230,31 @@ export function CamerasZonesView({
   return (
     <div className="flex h-full min-h-0">
       {/* Camera list */}
-      <aside className="flex w-64 shrink-0 flex-col border-r border-[#232d3b] bg-[#11161d]">
-        <div className="flex items-center justify-between border-b border-[#232d3b] px-3 py-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">Cameras</span>
+      <aside className="flex w-64 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-panel)]">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Cameras</span>
           <button
             onClick={handleClone}
             disabled={!draft}
-            className="inline-flex items-center gap-1 border border-[#232d3b] bg-[#161d26] px-2 py-0.5 text-[10px] text-[#cbd5e1] hover:border-[#324052] disabled:opacity-40"
+            className="inline-flex items-center gap-1 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] text-[var(--text-body)] hover:border-[var(--border-strong)] disabled:opacity-40"
           >
             <Copy className="h-3 w-3" /> Clone
           </button>
         </div>
-        <div className="flex-1 overflow-auto divide-y divide-[#1f2835]">
+        <div className="flex-1 overflow-auto divide-y divide-[var(--border-row)]">
           {cameras.map((c) => (
             <button
               key={c.cameraId}
               onClick={() => setSelectedId(c.cameraId)}
               className={`flex w-full flex-col gap-1 px-3 py-2.5 text-left transition-colors ${
-                selectedId === c.cameraId ? 'bg-[#1c2430] border-l-2 border-l-[#38bdf8]' : 'hover:bg-[#161d26]'
+                selectedId === c.cameraId ? 'bg-[var(--bg-hover)] border-l-2 border-l-[var(--sem-cyan)]' : 'hover:bg-[var(--bg-elevated)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-medium text-[#e6edf5]">{c.name}</span>
+                <span className="truncate font-medium text-[var(--text-primary)]">{c.name}</span>
                 <StatusBadge label={c.runtime?.state ?? 'idle'} tone={cameraStateTone(c.runtime?.state)} dot />
               </div>
-              <div className="flex items-center justify-between text-[10px] font-mono-tab text-[#69788b]">
+              <div className="flex items-center justify-between text-[10px] font-mono-tab text-[var(--text-muted)]">
                 <span>{c.cameraId}</span>
                 <span>{c.zones.length} zones</span>
               </div>
@@ -264,8 +264,8 @@ export function CamerasZonesView({
       </aside>
 
       {/* Center canvas editor */}
-      <div className="flex min-w-0 flex-1 flex-col border-r border-[#232d3b]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#232d3b] bg-[#11161d] px-3 py-2">
+      <div className="flex min-w-0 flex-1 flex-col border-r border-[var(--border-subtle)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-2">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -274,8 +274,8 @@ export function CamerasZonesView({
               }}
               className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] ${
                 drawMode === 'rectangle'
-                  ? 'border-[#38bdf8] bg-[#38bdf8]/15 text-[#7dd3fc]'
-                  : 'border-[#232d3b] bg-[#161d26] text-[#cbd5e1]'
+                  ? 'border-[var(--sem-cyan)] bg-[var(--sem-cyan-bg)] text-[var(--sem-cyan-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-body)]'
               }`}
             >
               <Plus className="h-3 w-3" /> Draw Rectangle
@@ -287,8 +287,8 @@ export function CamerasZonesView({
               }}
               className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] ${
                 drawMode === 'polygon'
-                  ? 'border-[#38bdf8] bg-[#38bdf8]/15 text-[#7dd3fc]'
-                  : 'border-[#232d3b] bg-[#161d26] text-[#cbd5e1]'
+                  ? 'border-[var(--sem-cyan)] bg-[var(--sem-cyan-bg)] text-[var(--sem-cyan-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-body)]'
               }`}
             >
               <Plus className="h-3 w-3" /> Draw Polygon
@@ -296,14 +296,14 @@ export function CamerasZonesView({
             {drawMode === 'polygon' && polyPts.length >= 3 && (
               <button
                 onClick={finishPolygon}
-                className="border border-[#22c55e]/60 bg-[#22c55e]/15 px-2 py-1 text-[11px] text-[#4ade80]"
+                className="border border-[var(--sem-green-border)] bg-[var(--sem-green-bg)] px-2 py-1 text-[11px] text-[var(--sem-green-text)]"
               >
                 Finish ({polyPts.length} pts)
               </button>
             )}
             <button
               onClick={() => setPaused((p) => !p)}
-              className="inline-flex items-center gap-1 border border-[#232d3b] bg-[#161d26] px-2 py-1 text-[11px] text-[#cbd5e1]"
+              className="inline-flex items-center gap-1 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] text-[var(--text-body)]"
             >
               {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
               {paused ? 'Resume Preview' : 'Pause Frame'}
@@ -312,7 +312,7 @@ export function CamerasZonesView({
           <button
             id="btn-save-camera"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 border border-[#38bdf8]/60 bg-[#38bdf8]/15 px-3 py-1 text-[11px] font-semibold text-[#7dd3fc] hover:bg-[#38bdf8]/25"
+            className="inline-flex items-center gap-1.5 border border-[var(--sem-cyan-border)] bg-[var(--sem-cyan-bg)] px-3 py-1 text-[11px] font-semibold text-[var(--sem-cyan-text)] hover:bg-[#38bdf8]/25"
           >
             <Save className="h-3 w-3" /> Save Camera &amp; Zones
           </button>
@@ -322,13 +322,13 @@ export function CamerasZonesView({
           {draft && (
             <>
               {(draft.zoneOverlaps?.length ?? 0) > 0 && (
-                <div className="mb-3 flex items-center gap-2 border border-[#f59e0b]/45 bg-[#f59e0b]/10 px-3 py-2 text-xs text-[#fbbf24]">
+                <div className="mb-3 flex items-center gap-2 border border-[var(--sem-amber-border)] bg-[var(--sem-amber-bg)] px-3 py-2 text-xs text-[var(--sem-amber-text)]">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span>{draft.zoneOverlaps.map((o) => o.message).join(' ')}</span>
                 </div>
               )}
 
-              <div className="relative mx-auto aspect-video w-full max-w-4xl border border-[#324052] bg-[#080b0f]">
+              <div className="relative mx-auto aspect-video w-full max-w-4xl border border-[var(--border-strong)] bg-[var(--bg-video)]">
                 <img
                   src={`/api/cameras/${encodeURIComponent(draft.cameraId)}/frame.jpg?t=${frameTick}`}
                   alt={draft.name}
@@ -392,7 +392,7 @@ export function CamerasZonesView({
                   )}
                 </svg>
               </div>
-              <p className="mx-auto mt-2 max-w-4xl text-[11px] text-[#69788b]">
+              <p className="mx-auto mt-2 max-w-4xl text-[11px] text-[var(--text-muted)]">
                 {drawMode === 'rectangle'
                   ? 'Drag on the preview frame to draw a normalized rectangle zone.'
                   : drawMode === 'polygon'
@@ -401,11 +401,11 @@ export function CamerasZonesView({
               </p>
 
               {/* Live detection diagnostics */}
-              <div className="mx-auto mt-3 max-w-4xl space-y-2 border border-[#232d3b] bg-[#11161d] px-3 py-2 text-[11px]">
+              <div className="mx-auto mt-3 max-w-4xl space-y-2 border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-2 text-[11px]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="uppercase tracking-wider text-[#98a6b8]">Live Tags:</span>
+                  <span className="uppercase tracking-wider text-[var(--text-secondary)]">Live Tags:</span>
                   {liveDetections.length === 0 ? (
-                    <span className="text-[#69788b]">None matching active prefix filter</span>
+                    <span className="text-[var(--text-muted)]">None matching active prefix filter</span>
                   ) : (
                     liveDetections.map((d, idx) => (
                       <StatusBadge key={idx} label={`${d.detectorType.toUpperCase()}: ${d.payload}`} tone="green" />
@@ -413,7 +413,7 @@ export function CamerasZonesView({
                   )}
                 </div>
                 {filteredDetections.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 text-[#fbbf24]">
+                  <div className="flex flex-wrap items-center gap-2 text-[var(--sem-amber-text)]">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       Detected but blocked by prefix filter:{' '}
@@ -428,30 +428,30 @@ export function CamerasZonesView({
       </div>
 
       {/* Right properties inspector */}
-      <aside className="flex w-80 shrink-0 flex-col overflow-auto bg-[#11161d] p-3 gap-4">
+      <aside className="flex w-80 shrink-0 flex-col overflow-auto bg-[var(--bg-panel)] p-3 gap-4">
         {draft && (
           <>
-            <section className="space-y-2 border-b border-[#232d3b] pb-3">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+            <section className="space-y-2 border-b border-[var(--border-subtle)] pb-3">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Camera Properties
               </h3>
               <label className="block space-y-1">
-                <span className="text-[11px] text-[#98a6b8]">Display Name</span>
+                <span className="text-[11px] text-[var(--text-secondary)]">Display Name</span>
                 <input
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                  className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                  className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] text-[#98a6b8]">Station / Area</span>
+                <span className="text-[11px] text-[var(--text-secondary)]">Station / Area</span>
                 <input
                   value={draft.stationId}
                   onChange={(e) => setDraft({ ...draft, stationId: e.target.value })}
-                  className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                  className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#cbd5e1]">
+              <label className="flex items-center gap-2 text-xs text-[var(--text-body)]">
                 <input
                   type="checkbox"
                   checked={draft.enabled}
@@ -461,25 +461,25 @@ export function CamerasZonesView({
               </label>
 
               <div className="flex items-center justify-between pt-1 text-[11px]">
-                <span className="text-[#98a6b8]">Source</span>
+                <span className="text-[var(--text-secondary)]">Source</span>
                 <StatusBadge label={draft.source.type.toUpperCase()} tone={draft.source.type === 'simulation' ? 'gray' : 'cyan'} />
               </div>
 
               {draft.source.type === 'rtsp' && (
                 <label className="block space-y-1">
-                  <span className="text-[11px] text-[#98a6b8]">RTSP URL (no inline password)</span>
+                  <span className="text-[11px] text-[var(--text-secondary)]">RTSP URL (no inline password)</span>
                   <input
                     value={draft.source.url ?? ''}
                     onChange={(e) => setDraft({ ...draft, source: { ...draft.source, url: e.target.value } })}
                     placeholder="rtsp://192.168.0.60:554/stream1"
-                    className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                    className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                   />
                 </label>
               )}
 
               {draft.source.type === 'webcam' && (
                 <label className="block space-y-1">
-                  <span className="text-[11px] text-[#98a6b8]">Webcam Device Index</span>
+                  <span className="text-[11px] text-[var(--text-secondary)]">Webcam Device Index</span>
                   <input
                     type="number"
                     min={0}
@@ -488,27 +488,27 @@ export function CamerasZonesView({
                     onChange={(e) =>
                       setDraft({ ...draft, source: { ...draft.source, deviceIndex: Number(e.target.value) || 0 } })
                     }
-                    className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                    className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                   />
                 </label>
               )}
 
               {draft.source.type === 'video_file' && (
                 <label className="block space-y-1">
-                  <span className="text-[11px] text-[#98a6b8]">Video File Path</span>
+                  <span className="text-[11px] text-[var(--text-secondary)]">Video File Path</span>
                   <input
                     value={draft.source.path ?? ''}
                     onChange={(e) => setDraft({ ...draft, source: { ...draft.source, path: e.target.value } })}
-                    className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                    className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                   />
                 </label>
               )}
 
               {draft.source.type === 'rtsp' && (
-                <div className="space-y-2 border border-[#232d3b] bg-[#161d26] p-2.5">
+                <div className="space-y-2 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#e6edf5]">
-                      <KeyRound className="h-3 w-3 text-[#38bdf8]" /> Camera Login
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-primary)]">
+                      <KeyRound className="h-3 w-3 text-[var(--sem-cyan)]" /> Camera Login
                     </span>
                     <StatusBadge
                       label={
@@ -526,7 +526,7 @@ export function CamerasZonesView({
                     value={credUser}
                     onChange={(e) => setCredUser(e.target.value)}
                     autoComplete="off"
-                    className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                    className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                   />
                   <input
                     type="password"
@@ -534,14 +534,14 @@ export function CamerasZonesView({
                     value={credPass}
                     onChange={(e) => setCredPass(e.target.value)}
                     autoComplete="new-password"
-                    className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                    className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                   />
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       disabled={savingCred || !credPass || liveCam?.dpapiSupported === false}
                       onClick={handleSaveCredentials}
-                      className="flex-1 border border-[#38bdf8]/60 bg-[#38bdf8]/15 px-2 py-1 text-[11px] font-semibold text-[#7dd3fc] hover:bg-[#38bdf8]/25 disabled:opacity-40"
+                      className="flex-1 border border-[var(--sem-cyan-border)] bg-[var(--sem-cyan-bg)] px-2 py-1 text-[11px] font-semibold text-[var(--sem-cyan-text)] hover:opacity-90 disabled:opacity-40"
                     >
                       Save Login
                     </button>
@@ -550,20 +550,20 @@ export function CamerasZonesView({
                         type="button"
                         disabled={savingCred}
                         onClick={handleClearCredentials}
-                        className="border border-[#ef4444]/50 bg-[#ef4444]/10 px-2 py-1 text-[11px] text-[#f87171] hover:bg-[#ef4444]/20 disabled:opacity-40"
+                        className="border border-[var(--sem-red-border)] bg-[var(--sem-red-bg)] px-2 py-1 text-[11px] text-[var(--sem-red-text)] hover:opacity-90 disabled:opacity-40"
                       >
                         Clear
                       </button>
                     )}
                   </div>
-                  <p className="text-[10px] text-[#69788b]">
+                  <p className="text-[10px] text-[var(--text-muted)]">
                     Stored encrypted for this Windows user only — never exported in config JSON or SQLite.
                   </p>
                 </div>
               )}
 
               <div className="space-y-1">
-                <span className="text-[11px] text-[#98a6b8]">Prefix Filter</span>
+                <span className="text-[11px] text-[var(--text-secondary)]">Prefix Filter</span>
                 <select
                   value={prefixMode}
                   onChange={(e) => {
@@ -572,7 +572,7 @@ export function CamerasZonesView({
                     else if (mode === 'all') setDraft({ ...draft, prefixFilter: '' })
                     else setDraft({ ...draft, prefixFilter: draft.prefixFilter || 'PALLET_ID_' })
                   }}
-                  className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                  className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                 >
                   <option value="inherit">Inherit global filter</option>
                   <option value="all">Allow all tags (no filter)</option>
@@ -583,20 +583,20 @@ export function CamerasZonesView({
                     placeholder="e.g. PALLET_ID_"
                     value={draft.prefixFilter ?? ''}
                     onChange={(e) => setDraft({ ...draft, prefixFilter: e.target.value })}
-                    className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                    className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                   />
                 )}
               </div>
 
-              <details className="text-[10px] text-[#69788b]">
-                <summary className="cursor-pointer select-none text-[#98a6b8]">Advanced: Credential Ref</summary>
+              <details className="text-[10px] text-[var(--text-muted)]">
+                <summary className="cursor-pointer select-none text-[var(--text-secondary)]">Advanced: Credential Ref</summary>
                 <input
                   placeholder="e.g. env:CAM_01_CRED or dpapi:camera_cam-01"
                   value={draft.credentialRef ?? ''}
                   onChange={(e) =>
                     setDraft({ ...draft, credentialRef: e.target.value.trim() || null })
                   }
-                  className="mt-1 w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-[11px] text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                  className="mt-1 w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                 />
               </details>
 
@@ -605,7 +605,7 @@ export function CamerasZonesView({
                   const det = draft.detectors.find((d) => d.type === dtype)
                   const checked = det?.enabled ?? false
                   return (
-                    <label key={dtype} className="inline-flex items-center gap-1.5 text-xs text-[#cbd5e1]">
+                    <label key={dtype} className="inline-flex items-center gap-1.5 text-xs text-[var(--text-body)]">
                       <input
                         type="checkbox"
                         checked={checked}
@@ -618,16 +618,16 @@ export function CamerasZonesView({
               </div>
 
               {arucoDet?.enabled && (
-                <div className="space-y-2 border border-[#232d3b] bg-[#161d26] p-2.5">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+                <div className="space-y-2 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     ArUco Detector Options
                   </div>
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-[#98a6b8]">Dictionary</span>
+                    <span className="text-[11px] text-[var(--text-secondary)]">Dictionary</span>
                     <select
                       value={arucoDet.dictionary ?? 'DICT_4X4_50'}
                       onChange={(e) => updateDetector('aruco', { dictionary: e.target.value })}
-                      className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-[11px] text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                      className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                     >
                       {ARUCO_DICTS.map((d) => (
                         <option key={d} value={d}>{d}</option>
@@ -635,15 +635,15 @@ export function CamerasZonesView({
                     </select>
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-[#98a6b8]">Payload Prefix</span>
+                    <span className="text-[11px] text-[var(--text-secondary)]">Payload Prefix</span>
                     <input
                       value={arucoDet.payloadPrefix ?? 'ARUCO_'}
                       onChange={(e) => updateDetector('aruco', { payloadPrefix: e.target.value })}
                       placeholder="ARUCO_ or PALLET_ID_"
-                      className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 font-mono-tab text-[11px] text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                      className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono-tab text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                     />
                   </label>
-                  <label className="flex items-center gap-2 text-[11px] text-[#cbd5e1]">
+                  <label className="flex items-center gap-2 text-[11px] text-[var(--text-body)]">
                     <input
                       type="checkbox"
                       checked={arucoDet.detectInverted ?? true}
@@ -656,7 +656,7 @@ export function CamerasZonesView({
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#98a6b8]">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Zones ({draft.zones.length})
               </h3>
               <div className="space-y-1">
@@ -666,8 +666,8 @@ export function CamerasZonesView({
                     onClick={() => setSelectedZoneId(z.zoneId)}
                     className={`flex cursor-pointer items-center justify-between border px-2 py-1.5 text-xs ${
                       selectedZoneId === z.zoneId
-                        ? 'border-[#38bdf8] bg-[#1c2430]'
-                        : 'border-[#232d3b] bg-[#161d26] hover:border-[#324052]'
+                        ? 'border-[var(--sem-cyan)] bg-[var(--bg-hover)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <span className="flex items-center gap-2 truncate">
@@ -679,7 +679,7 @@ export function CamerasZonesView({
                         e.stopPropagation()
                         deleteZone(z.zoneId)
                       }}
-                      className="text-[#69788b] hover:text-[#f87171]"
+                      className="text-[var(--text-muted)] hover:text-[var(--sem-red-text)]"
                       title="Delete zone"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -689,20 +689,20 @@ export function CamerasZonesView({
               </div>
 
               {selectedZone && (
-                <div className="mt-3 space-y-2 border border-[#232d3b] bg-[#161d26] p-2.5">
-                  <div className="text-[10px] font-mono-tab text-[#69788b]">
-                    zoneId: <span className="text-[#cbd5e1]">{selectedZone.zoneId}</span>
+                <div className="mt-3 space-y-2 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
+                  <div className="text-[10px] font-mono-tab text-[var(--text-muted)]">
+                    zoneId: <span className="text-[var(--text-body)]">{selectedZone.zoneId}</span>
                   </div>
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-[#98a6b8]">Zone Name</span>
+                    <span className="text-[11px] text-[var(--text-secondary)]">Zone Name</span>
                     <input
                       value={selectedZone.name}
                       onChange={(e) => updateZone({ name: e.target.value })}
-                      className="w-full border border-[#232d3b] bg-[#0b0f14] px-2 py-1 text-xs text-[#e6edf5] outline-none focus:border-[#38bdf8]"
+                      className="w-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--sem-cyan)]"
                     />
                   </label>
                   <div className="flex items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 text-xs text-[#cbd5e1]">
+                    <label className="flex items-center gap-2 text-xs text-[var(--text-body)]">
                       <input
                         type="checkbox"
                         checked={selectedZone.enabled}
@@ -714,7 +714,7 @@ export function CamerasZonesView({
                       type="color"
                       value={selectedZone.colorHex}
                       onChange={(e) => updateZone({ colorHex: e.target.value })}
-                      className="h-6 w-10 border border-[#232d3b] bg-transparent"
+                      className="h-6 w-10 border border-[var(--border-subtle)] bg-transparent"
                     />
                   </div>
                 </div>
