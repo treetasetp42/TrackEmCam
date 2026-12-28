@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# TrackEmCam runtime state, evidence, logs, and local config overrides
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+logs/
+data/
+.env.*
+!.env.example
+config/*.local.json
+config/*.local.yaml
+build/
+dist/
+node_modules/
+
+
